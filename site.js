@@ -55,11 +55,23 @@ lang.onclick=()=>{
 translate();
 let timer;
 document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{
- const u=new URL(location.href);u.search='';u.hash='nonprofit';
+ const u=new URL(location.href);u.search=zh?'?lang=zh':'';u.hash='nonprofit';
  const val=b.id==='copyEin'?$('#ein').textContent:(b.dataset.copy||u.href);
  try{
   await navigator.clipboard.writeText(val);
-  $('#notice').textContent=zh?'已复制到剪贴板':(b.id==='copyLink'?'Section link':val)+' copied';
+  $('#notice').textContent=b.dataset.copy==='SeattleTKX'
+   ? (zh?'微信号已复制，打开微信「添加朋友」粘贴即可。':'ID copied. Paste it into Add Contacts in WeChat.')
+   : (zh?'已复制到剪贴板':(b.id==='copyLink'?'Section link':val)+' copied');
   clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2100);
  }catch{window.prompt(zh?'请复制以下内容':'Copy this text',val)}
 });
+// Direct links to an archived event should reveal its description.
+function revealEvent(){
+ const item=document.getElementById(location.hash.slice(1));
+ if(item?.matches('#events details')){
+  item.open=true;
+  item.scrollIntoView({behavior:'instant'});
+ }
+}
+window.addEventListener('hashchange',revealEvent);
+revealEvent();
